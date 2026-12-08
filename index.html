@@ -88,11 +88,15 @@ details.note summary{cursor:pointer;color:var(--sage);font-weight:700}
 .status:empty{display:none}
 .status.warn{color:#b0533c}
 .adm{min-height:38px;border-radius:99px;padding:4px 14px;border:1.5px solid var(--sage);background:transparent;color:var(--sage);font-weight:700;font-size:14px}
+.admf{display:flex;gap:8px;align-items:center}
+.admf[hidden],.adm[hidden]{display:none}
+.admf input{width:150px;font:inherit;font-size:16px;padding:6px 12px;min-height:38px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 </style>
 <div class="bar"><div class="in">
   <div class="prog"><span id="cnt">…</span><span class="track"><i id="fill"></i></span></div>
   <label class="sw"><input type="checkbox" id="showTaken"> Δείξε και όσα έχουν κρατηθεί</label>
-  <button class="adm" id="adm" hidden>Σύνδεση γονέων</button>
+  <form class="admf" id="admF" hidden><input type="password" id="admP" placeholder="Κωδικός γονέων" autocomplete="current-password" aria-label="Κωδικός γονέων" required><button class="adm" id="admB">Σύνδεση γονέων</button></form>
+  <button class="adm" id="admOut" hidden>Αποσύνδεση γονέων</button>
   <div class="status" id="status">Φόρτωση της λίστας…</div>
 </div></div>
 
@@ -175,9 +179,9 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,setDoc,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {firebaseConfig,OWNER_UID} from './firebase-config.js';
+import {firebaseConfig,OWNER_UID,PARENT_LOGIN} from './firebase-config.js';
 const ICON={
 food:'<svg viewBox="0 0 32 32"><rect x="11" y="9" width="10" height="19" rx="4" fill="#fff"/><rect x="12" y="4" width="8" height="6" rx="3" fill="#e9c38a"/><path d="M13 15h4M13 19h3M13 23h4" stroke="#5b6b45" stroke-width="1.5"/></svg>',
 bath:'<svg viewBox="0 0 32 32"><path d="M4 15h24v3a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#fff"/><circle cx="21" cy="10" r="3.5" fill="#f2c84b"/><path d="M23.5 10l3 1-3 1" fill="#e08a3c"/><circle cx="11" cy="11" r="2" fill="#cfe0e6"/><circle cx="14" cy="8" r="1.5" fill="#cfe0e6"/></svg>',
@@ -319,10 +323,16 @@ if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PA
 }else{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   const admin=new URLSearchParams(location.search).has('admin');
-  $('adm').hidden=!admin;
-  $('adm').addEventListener('click',async()=>{
-    try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){console.error(e);st('Η σύνδεση γονέων απέτυχε ('+(e.code||e.message)+').',1)}
+  $('admF').hidden=!admin;
+  // Parents sign in with a password only; the account's fixed address is never shown or emailed.
+  $('admF').addEventListener('submit',async e=>{
+    e.preventDefault();const b=$('admB');b.disabled=true;
+    try{await signInWithEmailAndPassword(auth,PARENT_LOGIN,$('admP').value);$('admP').value=''}
+    catch(err){console.error(err);const c=err.code||'';
+      st(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Λάθος κωδικός γονέων.':c.includes('too-many-requests')?'Πολλές αποτυχημένες προσπάθειες. Δοκιμάστε ξανά σε λίγα λεπτά.':'Η σύνδεση γονέων απέτυχε ('+(c||err.message)+').',1)}
+    b.disabled=false;
   });
+  $('admOut').addEventListener('click',()=>signOut(auth));
   const timer=setTimeout(()=>{if(!loaded)st('Η σύνδεση αργεί… Ελέγξτε τη σύνδεσή σας στο internet.',1)},10000);
   onSnapshot(collection(db,'claims'),snap=>{
     clearTimeout(timer);loaded=true;
@@ -338,14 +348,15 @@ if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PA
     if(!u){signInAnonymously(auth).catch(e=>{console.error(e);st('Η λίστα δεν συνδέθηκε. Ανανεώστε τη σελίδα.',1)});return}
     me=u.uid;owner=!u.isAnonymous&&!!OWNER_UID&&u.uid===OWNER_UID;
     if(stopNames){stopNames();stopNames=null}names={};
+    $('admOut').hidden=!owner;
     if(owner){
-      $('adm').hidden=true;
+      $('admF').hidden=true;
       st('Βλέπετε τη λίστα ως γονείς: εμφανίζονται τα ονόματα, και μπορείτε να προσθέσετε (+) ή να αφαιρέσετε (✕) δώρα.');
       stopNames=onSnapshot(collection(db,'names'),s=>{names={};s.docs.forEach(d=>names[d.id]=d.data().name);merge()},e=>console.error(e));
       seedGifts();
     }else if(!u.isAnonymous){
-      st('Συνδεθήκατε, αλλά αυτός ο λογαριασμός δεν είναι ορισμένος ως γονέας. Το ID σας: '+u.uid,1);
-    }
+      st('Συνδεθήκατε, αλλά αυτός ο λογαριασμός δεν είναι ορισμένος ως γονέας.',1);
+    }else if(admin){$('admF').hidden=false}
     merge();
   });
 }

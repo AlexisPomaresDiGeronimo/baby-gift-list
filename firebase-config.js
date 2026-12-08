@@ -8,6 +8,9 @@ export const firebaseConfig = {
   appId: "1:959636543806:web:64468fa0f645b6d9dbf46f"
 };
 
-// The parents' Firebase user ID (shown on the page after signing in at ?admin).
-// Must match OWNER_UID in firestore.rules.
+// The parents' account. They sign in at ?admin by typing only the password;
+// this address is just an internal account name in Firebase and never receives email.
+export const PARENT_LOGIN = "goneis@baby-gift-list-ae3bc.app";
+
+// That account's Firebase user ID. Must match OWNER_UID in firestore.rules.
 export const OWNER_UID = "";
