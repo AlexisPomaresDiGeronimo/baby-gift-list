@@ -254,7 +254,7 @@ if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PA
   const admin=new URLSearchParams(location.search).has('admin');
   $('adm').hidden=!admin;
   $('adm').addEventListener('click',async()=>{
-    try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){console.error(e);st('Η σύνδεση γονέων απέτυχε.',1)}
+    try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){console.error(e);st('Η σύνδεση γονέων απέτυχε ('+(e.code||e.message)+').',1)}
   });
   const timer=setTimeout(()=>{if(!loaded)st('Η σύνδεση αργεί… Ελέγξτε τη σύνδεσή σας στο internet.',1)},10000);
   onSnapshot(collection(db,'claims'),snap=>{
