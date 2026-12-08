@@ -6,19 +6,19 @@
 <title>Baby boy wish list</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3E.bg%7Bfill:%23e3e8d6;stroke:%235b6b45%7D.s%7Bfill:%235b6b45%7D.h%7Bfill:%23c9913c%7D@media (prefers-color-scheme:dark)%7B.bg%7Bfill:%2333402a;stroke:%239fb184%7D.s%7Bfill:%239fb184%7D.h%7Bfill:%23e0b066%7D%7D%3C/style%3E%3Ccircle class='bg' cx='32' cy='32' r='30' stroke-width='3'/%3E%3Cg class='s' transform='rotate(-12 22 38)'%3E%3Cellipse cx='22' cy='40' rx='6' ry='9.5'/%3E%3Ccircle cx='15.5' cy='27.5' r='2.4'/%3E%3Ccircle cx='19.5' cy='25' r='2'/%3E%3Ccircle cx='23.5' cy='24.5' r='1.8'/%3E%3Ccircle cx='27' cy='26' r='1.6'/%3E%3Ccircle cx='29.5' cy='29' r='1.4'/%3E%3C/g%3E%3Cg class='h' transform='rotate(12 42 30)'%3E%3Cellipse cx='42' cy='32' rx='6' ry='9.5'/%3E%3Ccircle cx='48.5' cy='19.5' r='2.4'/%3E%3Ccircle cx='44.5' cy='17' r='2'/%3E%3Ccircle cx='40.5' cy='16.5' r='1.8'/%3E%3Ccircle cx='37' cy='18' r='1.6'/%3E%3Ccircle cx='34.5' cy='21' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE tender, warm, few hues
    IDEA a baby-shower registry card with tick circles
    PICTURE balloon-heart + stars header; the list itself is the main thing
    COLOUR sage #5b6b45 dominant, warm paper, honey accent
-   TYPE Caveat for titles (hand lettering), Nunito for text
+   TYPE Playpen Sans for titles (hand lettering), M PLUS Rounded 1c for text; both include Greek
    LAYOUT title band, progress, category cards in a responsive grid */
 :root{color-scheme:light dark;--bg:light-dark(#f8f1e4,#1d211a);--card:light-dark(#fffaf1,#262b22);--ink:light-dark(#3d3a2f,#efe9dc);--mute:light-dark(#7c7563,#a8a290);--sage:light-dark(#5b6b45,#9fb184);--sage2:light-dark(#e3e8d6,#33402a);--line:light-dark(#e6d9c0,#3a4033);--honey:light-dark(#c9913c,#e0b066);--on:light-dark(#fff,#1d211a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Caveat,cursive;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Playpen Sans",system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,7 +28,7 @@ button{font:inherit;cursor:pointer}
 
 <style>
 .hero{position:relative;padding:clamp(24px,5vw,56px) max(5vw,16px) 20px;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center}
-.hero h1{font-size:clamp(44px,8vw,72px);color:var(--sage);display:flex;align-items:center;gap:clamp(10px,2vw,18px)}
+.hero h1{font-size:clamp(32px,5.6vw,54px);color:var(--sage);display:flex;align-items:center;gap:clamp(10px,2vw,18px)}
 .hero h1 .logo{width:clamp(52px,9vw,84px);height:auto;flex:none}
 .hero p{max-width:62ch;margin:10px 0 0;color:var(--ink)}
 .hero .due{display:inline-block;margin-top:14px;background:var(--sage);color:var(--on);border-radius:99px;padding:4px 14px;font-weight:700;font-size:14px}
@@ -103,13 +103,13 @@ details.note summary{cursor:pointer;color:var(--sage);font-weight:700}
 <style>
 main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .mine{background:var(--sage);color:var(--on);border-radius:18px;padding:16px 20px;margin-bottom:22px}
-.mine h2{font-size:30px}
+.mine h2{font-size:22px}
 .mine ul{margin:6px 0 0;padding:0;list-style:none}
 .mine li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--on) 25%,transparent)}
 .mine button{background:transparent;color:var(--on);border:1.5px solid var(--on);border-radius:99px;padding:6px 14px;min-height:38px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
 .cat{background:var(--card);border:1.5px dashed var(--line);border-radius:22px;padding:6px 6px 10px}
-.cat h2{display:flex;align-items:center;gap:10px;background:var(--sage);color:var(--on);font-size:30px;border-radius:16px;padding:6px 16px}
+.cat h2{display:flex;align-items:center;gap:10px;background:var(--sage);color:var(--on);font-size:21px;border-radius:16px;padding:9px 16px}
 .cat h2 svg{width:30px;height:30px;flex:none}
 .cat ul{list-style:none;margin:6px 0 0;padding:0}
 .it{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;border-radius:12px;min-height:48px}
@@ -124,7 +124,7 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .it.taken .ck::after,.it.minec .ck::after{content:"✓";color:var(--on);font-size:14px;font-weight:800}
 .empty{color:var(--mute);font-size:14px;padding:8px 14px}
 .shops{margin-top:28px;text-align:center;color:var(--mute)}
-.shops b{color:var(--sage);font-family:Caveat,cursive;font-size:28px;display:block}
+.shops b{color:var(--sage);font-family:"Playpen Sans",system-ui,sans-serif;font-weight:700;font-size:21px;display:block;margin-bottom:4px}
 .foot{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
 </style>
 <main>
@@ -138,7 +138,7 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .dlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(30,28,20,.45)}
 .dlg[hidden]{display:none}
 .box{background:var(--card);border-radius:22px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.box h2{font-size:32px;color:var(--sage)}
+.box h2{font-size:24px;color:var(--sage)}
 .box p{margin:8px 0}
 .box label{display:block;font-weight:700;font-size:14px;margin-top:12px}
 .box input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
