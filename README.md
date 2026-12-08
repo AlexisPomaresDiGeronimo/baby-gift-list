@@ -13,13 +13,13 @@ Live page: https://alexispomaresdigeronimo.github.io/baby-gift-list/
 5. **Project settings (gear icon) → Your apps → Web (`</>`)**: register an app, then copy the `firebaseConfig` values into [`firebase-config.js`](firebase-config.js).
 6. **Firestore → Rules**: paste the contents of [`firestore.rules`](firestore.rules) and publish.
 
-## Make yourself the parent (to see guests' names)
+## Parents' sign-in
 
-1. Open the page with `?admin` at the end: https://alexispomaresdigeronimo.github.io/baby-gift-list/?admin
-2. Press **Σύνδεση γονέων** and sign in with Google. The page shows your ID.
-3. Put that ID in `OWNER_UID` in `firebase-config.js`, and in place of `OWNER_UID` in `firestore.rules` (then publish the rules again in the Firebase console).
+Parents open https://alexispomaresdigeronimo.github.io/baby-gift-list/?admin, type the parents' password and press **Σύνδεση γονέων**. No email or Google account is needed. The password is not stored in this repo: it belongs to a Firebase Email/Password account (`PARENT_LOGIN` in `firebase-config.js`, an internal name that never receives email), and Firebase checks it. Its user ID is `OWNER_UID`, which must also appear in `firestore.rules`.
 
-After that, opening `?admin` and signing in shows each guest's name under the gifts they reserved, and lets you cancel any reservation. You can also add a gift with the **+ Προσθήκη δώρου** button at the bottom of each category, or remove one with its **✕**. The first time you sign in, the built-in gift list is copied to Firebase; from then on the list in Firebase is the one everyone sees.
+To change the password, go to Firebase console → Authentication → Users, open the menu on that account and choose **Reset password**… or ask whoever set it up to update it.
+
+Signing in shows each guest's name under the gifts they reserved, and lets you cancel any reservation. You can also add a gift with the **+ Προσθήκη δώρου** button at the bottom of each category, or remove one with its **✕**. The first time you sign in, the built-in gift list is copied to Firebase; from then on the list in Firebase is the one everyone sees.
 
 ## How it works
 

@@ -13,4 +13,4 @@ export const firebaseConfig = {
 export const PARENT_LOGIN = "goneis@baby-gift-list-ae3bc.app";
 
 // That account's Firebase user ID. Must match OWNER_UID in firestore.rules.
-export const OWNER_UID = "";
+export const OWNER_UID = "58MsKPZFG7YJ3SbYuPaZRewngK22";

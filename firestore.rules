@@ -1,8 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace OWNER_UID with the parents' user ID (see README).
-    function isOwner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
+    // The parents' account (OWNER_UID in firebase-config.js).
+    function isOwner() { return request.auth != null && request.auth.uid == '58MsKPZFG7YJ3SbYuPaZRewngK22'; }
     function signedIn() { return request.auth != null; }
 
     // The gift list itself: everyone reads, only the parents add or remove.
