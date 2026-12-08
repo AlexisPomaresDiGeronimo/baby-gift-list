@@ -118,7 +118,8 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .it .t{flex:1}
 .it small{display:block;color:var(--mute);font-size:13px}
 .tag{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--sage2);color:var(--sage);white-space:nowrap;margin-top:2px}
-.it.taken{opacity:.55}.it.taken .t{text-decoration:line-through}
+.it.taken .gn,.it.taken .tag{opacity:.55}.it.taken .gn{text-decoration:line-through}
+.it small.who{color:var(--sage);font-weight:700;text-decoration:none}
 .it.taken .ck,.it.minec .ck{background:var(--sage);border-color:var(--sage)}
 .it.taken .ck::after,.it.minec .ck::after{content:"✓";color:var(--on);font-size:14px;font-weight:800}
 .empty{color:var(--mute);font-size:14px;padding:8px 14px}
@@ -232,8 +233,8 @@ function render(){
       if(taken&&!show&&!mine&&!owner)return '';
       let tag=it.multi?(cs.length?`πολλά · ${cs.length} ♡`:'πολλά'):'';
       if(mine)tag='δικό σας';else if(taken)tag='κρατήθηκε';
-      const who=owner&&cs.length?`<small>από: ${esc(cs.map(c=>c.name||'Ανώνυμα').join(', '))}</small>`:'';
-      return `<li${owner?` data-li="${id}"`:''}>${owner?`<button class="hd" data-drag="${id}" aria-label="Μετακίνηση: ${esc(it.name)} (σύρετε ή πατήστε τα βελάκια)" title="Σύρετε για αλλαγή σειράς">${GRIP}</button>`:''}<button class="it${taken&&!mine?' taken':''}${mine?' minec':''}" data-id="${id}" ${taken&&!mine&&!owner?'disabled':''}><span class="ck"></span><span class="t">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:''}${who}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>${owner?`<button class="rm" data-edit="${id}" aria-label="Επεξεργασία: ${esc(it.name)}" title="Επεξεργασία δώρου">✎</button><button class="rm" data-rm="${id}" aria-label="Αφαίρεση: ${esc(it.name)}" title="Αφαίρεση δώρου">✕</button>`:''}</li>`}).join('');
+      const who=owner&&cs.length?`<small class="who">από: ${esc(cs.map(c=>c.name||'Ανώνυμα').join(', '))}</small>`:'';
+      return `<li${owner?` data-li="${id}"`:''}>${owner?`<button class="hd" data-drag="${id}" aria-label="Μετακίνηση: ${esc(it.name)} (σύρετε ή πατήστε τα βελάκια)" title="Σύρετε για αλλαγή σειράς">${GRIP}</button>`:''}<button class="it${taken&&!mine?' taken':''}${mine?' minec':''}" data-id="${id}" ${taken&&!mine&&!owner?'disabled':''}><span class="ck"></span><span class="t"><span class="gn">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</span>${who}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>${owner?`<button class="rm" data-edit="${id}" aria-label="Επεξεργασία: ${esc(it.name)}" title="Επεξεργασία δώρου">✎</button><button class="rm" data-rm="${id}" aria-label="Αφαίρεση: ${esc(it.name)}" title="Αφαίρεση δώρου">✕</button>`:''}</li>`}).join('');
     const empty=LISTS[k].length?'Όλα έχουν κρατηθεί ♡':'Δεν υπάρχουν δώρα εδώ ακόμη.';
     return `<section class="cat"><h2>${ICON[k]}${title}</h2><ul data-cat="${k}">${rows||`<li class="empty">${empty}</li>`}</ul>${owner?`<button class="add" data-add="${k}">+ Προσθήκη δώρου</button>`:''}</section>`}).join('');
   $('cnt').textContent=loaded?`${done} από ${total} δώρα έχουν κρατηθεί`:'…';
