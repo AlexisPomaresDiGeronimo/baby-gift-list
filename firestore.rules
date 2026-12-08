@@ -5,6 +5,19 @@ service cloud.firestore {
     function isOwner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
     function signedIn() { return request.auth != null; }
 
+    // The gift list itself: everyone reads, only the parents add or remove.
+    match /gifts/{id} {
+      allow read: if true;
+      allow create, update: if isOwner()
+        && id.size() < 8
+        && request.resource.data.keys().hasOnly(['cat', 'name', 'sub', 'multi', 'order'])
+        && request.resource.data.cat in ['food', 'bath', 'sleep', 'stroll', 'misc', 'clothes']
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120;
+      allow delete: if isOwner();
+    }
+
     // Which gifts are reserved: public, no names here.
     match /claims/{key} {
       allow read: if true;

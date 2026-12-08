@@ -142,6 +142,13 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .btn.p{background:var(--sage);color:var(--on)}
 .btn:disabled{opacity:.5;cursor:wait}
 .err{color:#b0533c;font-size:14px}
+.box label.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px}
+.box label.chk input{width:20px;height:20px;margin:0;accent-color:var(--sage);flex:none}
+.cat li:has(.rm){display:flex;align-items:flex-start}
+.rm{flex:none;width:36px;height:36px;margin:6px 4px 0 0;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:15px}
+.rm:hover{background:color-mix(in srgb,#b0533c 15%,transparent);color:#b0533c}
+.add{display:block;width:calc(100% - 12px);margin:8px 6px 0;min-height:44px;border-radius:12px;border:1.5px dashed var(--sage);background:transparent;color:var(--sage);font-weight:700}
+.add:hover{background:var(--sage2)}
 </style>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dT">
   <form class="box" id="form">
@@ -153,11 +160,23 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px}
     <div class="acts"><button type="button" class="btn" id="cancel">Πίσω</button><button class="btn p" id="ok">Το κρατάω εγώ ♡</button></div>
   </form>
 </div>
+<div class="dlg" id="gdlg" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
+  <form class="box" id="gform">
+    <h2 id="gT">Νέο δώρο</h2>
+    <label for="gName">Όνομα δώρου</label>
+    <input id="gName" maxlength="120" placeholder="π.χ. Βρεφικό παρκοκρέβατο" required>
+    <label for="gSub">Λεπτομέρειες (προαιρετικά)</label>
+    <input id="gSub" maxlength="160" placeholder="π.χ. μάρκα, χρώμα, κωδικός">
+    <label class="chk"><input type="checkbox" id="gMulti"> Μπορούν να το πάρουν πολλοί («πολλά»)</label>
+    <p class="err" id="gE"></p>
+    <div class="acts"><button type="button" class="btn" id="gCancel">Πίσω</button><button class="btn p" id="gOk">Προσθήκη ♡</button></div>
+  </form>
+</div>
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,setDoc,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig,OWNER_UID} from './firebase-config.js';
 const ICON={
 food:'<svg viewBox="0 0 32 32"><rect x="11" y="9" width="10" height="19" rx="4" fill="#fff"/><rect x="12" y="4" width="8" height="6" rx="3" fill="#e9c38a"/><path d="M13 15h4M13 19h3M13 23h4" stroke="#5b6b45" stroke-width="1.5"/></svg>',
@@ -173,7 +192,14 @@ const CATS=[
 ['stroll','Για τη βόλτα του',[['w1','Καρότσι'],['w2','Τσάντα για καρότσι','τσάντα και νεσεσέρ μητρότητας'],['w3','Αλλαξιέρα βόλτας'],['w4','Κάθισμα για αμάξι'],['w5','Μάρσιπο'],['w6','Παιχνίδια βόλτας για καρότσι','',1]]],
 ['misc','Διάφορα',[['m1','Πιπίλες','αλυσίδα για πιπίλες, θήκη',1],['m2','Κρίκος οδοντοφυΐας','',1],['m3','Χαλάκι δραστηριοτήτων','π.χ. Lapin House'],['m4','Παιδικό μαλακό κάθισμα – παιχνίδι δραστηριοτήτων','π.χ. Lapin House'],['m5','Παρκοκρέβατο','π.χ. Lionelo Willow, Sand Beige, κωδ. W205030'],['m6','Ρηλάξ'],['m7','Παιχνιδάκια','',1],['m8','Υφασμάτινα βιβλιαράκια','',1],['m9','Αρκουδάκι','',1],['m10','Πάντα πλεξούδα πλεκτή'],['m11','Βρεφικό κρεμαστό παιχνίδι κούνιας']]],
 ['clothes','Ρούχα',[['c1','Φορμάκια','',1],['c2','Κορμάκια','',1],['c3','Καλτσάκια','',1],['c4','Φόρμα εξόδου']]]];
-const ITEMS={};CATS.forEach(c=>c[2].forEach(i=>ITEMS[i[0]]={id:i[0],name:i[1],sub:i[2]||'',multi:!!i[3]}));
+// Built-in starting list; once the parents sign in it is copied to Firebase and edited there.
+const DEFAULTS=[];CATS.forEach(c=>c[2].forEach(i=>DEFAULTS.push({id:i[0],cat:c[0],name:i[1],sub:i[2]||'',multi:!!i[3],order:DEFAULTS.length})));
+let ITEMS={},LISTS={},giftsLoaded=false,giftsEmpty=false,seeding=false;
+function setGifts(arr){
+  ITEMS={};LISTS={};CATS.forEach(c=>LISTS[c[0]]=[]);
+  arr.slice().sort((a,b)=>(a.order??0)-(b.order??0)).forEach(g=>{if(!LISTS[g.cat])return;ITEMS[g.id]={...g,sub:g.sub||'',multi:!!g.multi};LISTS[g.cat].push(g.id)});
+}
+setGifts(DEFAULTS);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let db=null,auth=null,me=null,owner=false,claims=[],names={},loaded=false,current=null,relKey=null,rawClaims=[],stopNames=null;
@@ -184,15 +210,16 @@ $('showTaken').addEventListener('change',e=>{try{localStorage.setItem('wl-show',
 function byItem(){const m={};claims.forEach(c=>{(m[c.item]=m[c.item]||[]).push(c)});return m}
 function render(){
   const m=byItem(),show=$('showTaken').checked;let total=0,done=0;
-  $('grid').innerHTML=CATS.map(([k,title,list])=>{
-    const rows=list.map(([id])=>{const it=ITEMS[id],cs=m[id]||[],mine=cs.some(c=>c.by===me),taken=!it.multi&&cs.length>0;
+  $('grid').innerHTML=CATS.map(([k,title])=>{
+    const rows=LISTS[k].map(id=>{const it=ITEMS[id],cs=m[id]||[],mine=cs.some(c=>c.by===me),taken=!it.multi&&cs.length>0;
       total++;if(cs.length)done++;
       if(taken&&!show&&!mine)return '';
       let tag=it.multi?(cs.length?`πολλά · ${cs.length} ♡`:'πολλά'):'';
       if(mine)tag='δικό σας';else if(taken)tag='κρατήθηκε';
       const who=owner&&cs.length?`<small>από: ${esc(cs.map(c=>c.name||'Ανώνυμα').join(', '))}</small>`:'';
-      return `<li><button class="it${taken&&!mine?' taken':''}${mine?' minec':''}" data-id="${id}" ${taken&&!mine&&!owner?'disabled':''}><span class="ck"></span><span class="t">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:''}${who}</span>${tag?`<span class="tag">${tag}</span>`:''}</button></li>`}).join('');
-    return `<section class="cat"><h2>${ICON[k]}${title}</h2><ul>${rows||'<li class="empty">Όλα έχουν κρατηθεί ♡</li>'}</ul></section>`}).join('');
+      return `<li><button class="it${taken&&!mine?' taken':''}${mine?' minec':''}" data-id="${id}" ${taken&&!mine&&!owner?'disabled':''}><span class="ck"></span><span class="t">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:''}${who}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>${owner?`<button class="rm" data-rm="${id}" aria-label="Αφαίρεση: ${esc(it.name)}" title="Αφαίρεση δώρου">✕</button>`:''}</li>`}).join('');
+    const empty=LISTS[k].length?'Όλα έχουν κρατηθεί ♡':'Δεν υπάρχουν δώρα εδώ ακόμη.';
+    return `<section class="cat"><h2>${ICON[k]}${title}</h2><ul>${rows||`<li class="empty">${empty}</li>`}</ul>${owner?`<button class="add" data-add="${k}">+ Προσθήκη δώρου</button>`:''}</section>`}).join('');
   $('cnt').textContent=loaded?`${done} από ${total} δώρα έχουν κρατηθεί`:'…';
   $('fill').style.width=(total?done/total*100:0)+'%';
   const mine=claims.filter(c=>c.by===me);
@@ -201,7 +228,43 @@ function render(){
 }
 
 
-function merge(){claims=rawClaims.map(c=>({...c,name:names[c.key]||''}));render()}
+function merge(){claims=rawClaims.filter(c=>ITEMS[c.item]).map(c=>({...c,name:names[c.key]||''}));render()}
+
+// ---- Parents: add / remove gifts ----
+let addCat=null;
+function openAdd(cat){
+  addCat=cat;$('gT').textContent='Νέο δώρο · '+CATS.find(c=>c[0]===cat)[1];
+  $('gName').value='';$('gSub').value='';$('gMulti').checked=false;$('gE').textContent='';
+  $('gdlg').hidden=false;$('gName').focus();
+}
+function closeAdd(){$('gdlg').hidden=true;addCat=null}
+$('gCancel').addEventListener('click',closeAdd);
+$('gdlg').addEventListener('click',e=>{if(e.target.id==='gdlg')closeAdd()});
+$('gform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!addCat||!owner)return closeAdd();
+  const name=$('gName').value.trim().slice(0,120),sub=$('gSub').value.trim().slice(0,160),multi=$('gMulti').checked;
+  if(!name){$('gE').textContent='Γράψτε το όνομα του δώρου.';return}
+  const id='g'+Math.random().toString(36).slice(2,8),ok=$('gOk');ok.disabled=true;
+  try{await setDoc(doc(db,'gifts',id),{cat:addCat,name,sub,multi,order:Date.now()});closeAdd();st('Το δώρο προστέθηκε ♡')}
+  catch(err){console.error(err);$('gE').textContent='Δεν αποθηκεύτηκε ('+(err.code||err.message)+').'}
+  ok.disabled=false;
+});
+async function removeGift(id){
+  const it=ITEMS[id];if(!it||!owner)return;
+  const cs=claims.filter(c=>c.item===id);
+  if(!confirm(`Αφαίρεση του «${it.name}» από τη λίστα?`+(cs.length?`\n\nΈχει ήδη κρατηθεί από: ${cs.map(c=>c.name||'Ανώνυμα').join(', ')}. Η κράτηση θα ακυρωθεί.`:'')))return;
+  try{
+    const b=writeBatch(db);b.delete(doc(db,'gifts',id));
+    cs.forEach(c=>{b.delete(doc(db,'claims',c.key));b.delete(doc(db,'names',c.key))});
+    await b.commit();st('Το δώρο αφαιρέθηκε.');
+  }catch(err){console.error(err);st('Δεν ήταν δυνατή η αφαίρεση ('+(err.code||err.message)+').',1)}
+}
+async function seedGifts(){
+  if(seeding||!owner||!giftsLoaded||!giftsEmpty)return;seeding=true;
+  try{const b=writeBatch(db);DEFAULTS.forEach(g=>{const{id,...data}=g;b.set(doc(db,'gifts',id),data)});await b.commit()}
+  catch(err){console.error(err);st('Η αρχική λίστα δεν αντιγράφηκε ('+(err.code||err.message)+').',1)}
+  seeding=false;
+}
 
 function open(id){
   const it=ITEMS[id],cs=byItem()[id]||[],mine=cs.find(c=>c.by===me);
@@ -220,7 +283,11 @@ function close(){$('dlg').hidden=true;current=null}
 $('cancel').addEventListener('click',close);
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)close()});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('grid').addEventListener('click',e=>{
+  const r=e.target.closest('[data-rm]');if(r)return removeGift(r.dataset.rm);
+  const a=e.target.closest('[data-add]');if(a)return openAdd(a.dataset.add);
+  const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gdlg').hidden)closeAdd()});
 $('mineList').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b)release(b.dataset.rel)});
 
 $('form').addEventListener('submit',async e=>{
@@ -259,17 +326,23 @@ if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PA
   const timer=setTimeout(()=>{if(!loaded)st('Η σύνδεση αργεί… Ελέγξτε τη σύνδεσή σας στο internet.',1)},10000);
   onSnapshot(collection(db,'claims'),snap=>{
     clearTimeout(timer);loaded=true;
-    rawClaims=snap.docs.map(d=>({key:d.id,...d.data()})).filter(c=>ITEMS[c.item]);
+    rawClaims=snap.docs.map(d=>({key:d.id,...d.data()}));
     if(!owner)st('');merge();
   },err=>{clearTimeout(timer);console.error(err);st('Η λίστα δεν φόρτωσε. Ανανεώστε τη σελίδα.',1)});
+  onSnapshot(collection(db,'gifts'),snap=>{
+    giftsLoaded=true;giftsEmpty=snap.empty;
+    setGifts(snap.empty?DEFAULTS:snap.docs.map(d=>({id:d.id,...d.data()})));
+    merge();seedGifts();
+  },err=>console.error(err));
   onAuthStateChanged(auth,u=>{
     if(!u){signInAnonymously(auth).catch(e=>{console.error(e);st('Η λίστα δεν συνδέθηκε. Ανανεώστε τη σελίδα.',1)});return}
     me=u.uid;owner=!u.isAnonymous&&!!OWNER_UID&&u.uid===OWNER_UID;
     if(stopNames){stopNames();stopNames=null}names={};
     if(owner){
       $('adm').hidden=true;
-      st('Βλέπετε τη λίστα ως γονείς: εμφανίζονται και τα ονόματα. Πατήστε ένα κρατημένο δώρο για ακύρωση.');
+      st('Βλέπετε τη λίστα ως γονείς: εμφανίζονται τα ονόματα, και μπορείτε να προσθέσετε (+) ή να αφαιρέσετε (✕) δώρα.');
       stopNames=onSnapshot(collection(db,'names'),s=>{names={};s.docs.forEach(d=>names[d.id]=d.data().name);merge()},e=>console.error(e));
+      seedGifts();
     }else if(!u.isAnonymous){
       st('Συνδεθήκατε, αλλά αυτός ο λογαριασμός δεν είναι ορισμένος ως γονέας. Το ID σας: '+u.uid,1);
     }
