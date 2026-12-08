@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace OWNER_UID with the parents' user ID (see README).
+    function isOwner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
+    function signedIn() { return request.auth != null; }
+
+    // Which gifts are reserved: public, no names here.
+    match /claims/{key} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['item', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.item is string
+        && request.resource.data.item.size() < 8
+        && (key == request.resource.data.item
+            || key == request.resource.data.item + '--' + request.auth.uid);
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isOwner());
+    }
+
+    // Who reserved: only the parents can read.
+    match /names/{key} {
+      allow read: if isOwner();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'by'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60;
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isOwner());
+    }
+  }
+}
